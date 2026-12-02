@@ -1,0 +1,46 @@
+{
+ "built": "2026-12-02",
+ "source": "https://p-lod.org/downloads/p-lod-latest.ttl.gz",
+ "source_date": "2026-11-29",
+ "default_categories": [
+  "deity",
+  "mythological_figure",
+  "mythological_creature",
+  "animal"
+ ],
+ "levels": [
+  "space",
+  "property",
+  "insula",
+  "region"
+ ],
+ "units": {
+  "space": 2409,
+  "property": 535,
+  "insula": 113,
+  "region": 9
+ },
+ "concepts": 866,
+ "components": 65775,
+ "category_components": {
+  "uncategorised": 44230,
+  "architecture": 6807,
+  "plant": 4586,
+  "animal": 4426,
+  "deity": 1901,
+  "generic_human_figure": 1000,
+  "mythological_creature": 977,
+  "mythological_figure": 626,
+  "musical_instrument": 343,
+  "weapon": 301,
+  "clothing": 207,
+  "shield": 189,
+  "vessel": 71,
+  "vehicle": 50,
+  "furniture": 30,
+  "food": 23,
+  "greek_deity": 5,
+  "celestial_body": 3
+ },
+ "uncategorised_concepts": 489
+}
