@@ -59,7 +59,7 @@ GREEK_TO_ROMAN = {
     "hermes": "mercury", "hephaestus": "vulcan", "dionysus": "bacchus",
 }
 UNCATEGORISED = "uncategorised"
-DEFAULT_CATEGORIES = ["deity", "mythological_figure", "mythological_creature", "animal"]
+DEFAULT_CATEGORIES = ["deity", "mythological_figure"]
 
 PREFIXES = "PREFIX : <urn:p-lod:id:>\nPREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>\n"
 

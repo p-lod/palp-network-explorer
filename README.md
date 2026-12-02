@@ -57,7 +57,7 @@ straight away. The settings are also kept in the URL, so any view can be linked.
 |---|---|
 | Level | space, property, insula or region |
 | Compare | spatial units (profiled by concepts) or concepts (profiled by units) |
-| Subjects | top-level concept categories from the P-LOD `:broader` hierarchy |
+| Subjects | top-level concept categories from the P-LOD `:broader` hierarchy (default: deity, mythological figure) |
 | Count | artwork components, or distinct artworks |
 | Min. total | leave out rows with fewer counts |
 | Similarity | Brainerd–Robinson, cosine, Jaccard (presence), mutual information and normalised PMI (presence; signed, links from positive values only) |

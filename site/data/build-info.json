@@ -4,9 +4,7 @@
  "source_date": "2026-11-29",
  "default_categories": [
   "deity",
-  "mythological_figure",
-  "mythological_creature",
-  "animal"
+  "mythological_figure"
  ],
  "levels": [
   "space",
