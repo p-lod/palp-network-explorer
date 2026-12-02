@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PALP Network Explorer</title>
+<meta name="description" content="Networks of depicted subjects across the spaces, properties, insulae and regions of Pompeii, from Pompeii Linked Open Data.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/oxigraph@0.5.13/web.js">
+</head>
+<body>
+
+<header class="site">
+  <div class="brand">
+    <h1>PALP Network Explorer</h1>
+    <p id="summary" class="summary">Loading Pompeii Linked Open Data…</p>
+  </div>
+  <div class="hdr-right">
+    <div class="dest" title="Where the names of units and concepts link to">
+      <span class="lab">Names link to</span>
+      <div class="seg small" id="destSeg" role="radiogroup"><button data-v="palp">PALP</button><button data-v="plod">P-LOD</button></div>
+    </div>
+  </div>
+</header>
+
+<!-- Settings: every control takes effect immediately -->
+<div id="bar" class="bar" aria-label="Analysis settings">
+  <div class="ctl">
+    <span class="lab">Level</span>
+    <div class="seg" id="levelSeg" role="radiogroup">
+      <button data-v="space">Space</button><button data-v="property">Property</button><button data-v="insula">Insula</button><button data-v="region">Region</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="lab">Compare</span>
+    <div class="seg" id="entitySeg" role="radiogroup">
+      <button data-v="unit" title="Spatial units, profiled by the concepts they depict">Spatial units</button><button data-v="concept" title="Concepts, profiled by the spatial units that depict them">Concepts</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="lab">Subjects</span>
+    <div class="pop">
+      <button id="catBtn" class="dd" aria-haspopup="true" aria-expanded="false"></button>
+      <div id="catPop" class="popover" hidden>
+        <div class="poprow"><button data-preset="figural">Figural (default)</button><button data-preset="all">All</button><button data-preset="none">None</button></div>
+        <div id="catList" class="catlist"></div>
+      </div>
+    </div>
+  </div>
+  <div class="ctl">
+    <span class="lab">Count</span>
+    <div class="seg" id="weightSeg" role="radiogroup">
+      <button data-v="components" title="Distinct artwork components depicting the concept">Components</button><button data-v="artworks" title="Distinct artworks with at least one such component">Artworks</button>
+    </div>
+  </div>
+  <div class="ctl">
+    <label class="lab" for="minTotal" title="Leave out units or concepts with fewer depictions than this">Min. total</label>
+    <input type="number" id="minTotal" min="1" max="500" step="1" class="num">
+  </div>
+  <div class="ctl">
+    <label class="lab" for="measureSel">Similarity</label>
+    <select id="measureSel">
+      <option value="brainerd_robinson">Brainerd–Robinson</option>
+      <option value="cosine">Cosine</option>
+      <option value="jaccard">Jaccard (presence)</option>
+      <option value="mutual_information">Mutual information (signed)</option>
+      <option value="npmi">Normalised PMI</option>
+    </select>
+  </div>
+  <div class="ctl">
+    <span class="lab">Links</span>
+    <div class="seg" id="methodSeg" role="radiogroup">
+      <button data-v="knn" title="Link each node to its k most similar nodes">k nearest</button><button data-v="threshold" title="Link every pair at or above a similarity threshold">Threshold</button>
+    </div>
+    <span id="kWrap" class="slider"><input type="range" id="kRange" min="1" max="30" step="1"><output id="kOut"></output></span>
+    <span id="tWrap" class="slider"><input type="range" id="tRange" min="0" max="1" step="0.001"><output id="tOut"></output><button id="tAuto" class="mini" title="Reset to the value giving about 10 links per node">auto</button></span>
+  </div>
+  <div class="ctl">
+    <label class="lab" for="resRange" title="Louvain resolution: higher gives more, smaller communities">Resolution</label>
+    <span class="slider"><input type="range" id="resRange" min="0.2" max="3" step="0.1"><output id="resOut"></output></span>
+  </div>
+  <div class="status" id="status" aria-live="polite"></div>
+</div>
+
+<nav class="tabs" id="tabs" role="tablist">
+  <button data-tab="overview">Overview</button>
+  <button data-tab="counts">Counts</button>
+  <button data-tab="matrix">Similarity matrix</button>
+  <button data-tab="network">Network</button>
+  <button data-tab="communities">Communities</button>
+  <button data-tab="map">Map</button>
+  <button data-tab="robustness">Robustness</button>
+  <button data-tab="about">Data &amp; method</button>
+  <span class="find"><input id="findInput" list="findList" placeholder="Find…" autocomplete="off" aria-label="Find a unit or concept"><datalist id="findList"></datalist></span>
+</nav>
+
+<main id="main">
+  <section id="view-overview" class="view"></section>
+
+  <section id="view-counts" class="view">
+    <div class="layout">
+      <div class="stage"><div class="toolbar"><span class="note" id="countsNote"></span></div><canvas id="countsCanvas"></canvas><div class="scale" id="countsScale"></div></div>
+      <aside class="side" id="countsSide"></aside>
+    </div>
+  </section>
+
+  <section id="view-matrix" class="view">
+    <div class="layout">
+      <div class="stage">
+        <div class="toolbar">
+          <span class="lab">Order</span>
+          <div class="seg small" id="orderSeg"><button data-v="community">Community</button><button data-v="total">Total</button><button data-v="name">Name</button></div>
+          <span class="note" id="matrixNote"></span>
+        </div>
+        <canvas id="matrixCanvas"></canvas><div class="scale" id="matrixScale"></div>
+      </div>
+      <aside class="side" id="matrixSide"></aside>
+    </div>
+  </section>
+
+  <section id="view-network" class="view">
+    <div class="layout">
+      <div class="stage">
+        <div class="toolbar"><button id="netFit" class="mini">Fit</button><button id="netRelayout" class="mini">Re-run layout</button><label class="chk"><input type="checkbox" id="netLabels" checked> Labels</label><label class="chk"><input type="checkbox" id="netIsolates"> Show unlinked</label><span class="note" id="netNote"></span></div>
+        <canvas id="netCanvas"></canvas>
+      </div>
+      <aside class="side" id="netSide"></aside>
+    </div>
+  </section>
+
+  <section id="view-communities" class="view"><div id="commCards" class="cards"></div></section>
+
+  <section id="view-map" class="view">
+    <div class="layout">
+      <div class="stage"><div class="toolbar"><button id="mapFit" class="mini">Fit</button><span class="note" id="mapNote"></span></div><canvas id="mapCanvas"></canvas><div class="scale" id="mapScale"></div></div>
+      <aside class="side" id="mapSide"></aside>
+    </div>
+  </section>
+
+  <section id="view-robustness" class="view"></section>
+  <section id="view-about" class="view"></section>
+</main>
+
+<div id="tip" class="tip" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Python
+__pycache__/
+*.py[oc]
+.venv/
+
+# Downloaded P-LOD dump and other caches
+.cache/
+*.ttl.gz
+p-lod-latest.ttl
+
+# Bootstrapping material (to be removed)
+old_versions/
+
+# OS
+.DS_Store
