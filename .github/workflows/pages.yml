@@ -1,7 +1,7 @@
 name: Deploy site
 
 # On every push to main that changes the site:
-#   deploy  - publishes site/ to GitHub Pages (p-lod.github.io/palp-network-explorer)
+#   build, deploy - publish site/ to GitHub Pages (p-lod.github.io/palp-network-explorer)
 #   publish - copies site/ to the top level of the `pages` branch, which
 #             palp-client-side uses as a git submodule (palp.art/experimental/network-explorer).
 #             The branch keeps its history so commits the submodule points to stay reachable.
@@ -20,21 +20,27 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # Upload the site as the Pages artifact.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  # Deploy it once nothing else in the run is still going: deploy-pages found
+  # no artifact while the publish job was running alongside it.
   deploy:
+    needs: [build, publish]
     runs-on: ubuntu-latest
     permissions:
-      contents: read
       pages: write
       id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/configure-pages@v6
-      - uses: actions/upload-pages-artifact@v5
-        with:
-          path: site
       - id: deployment
         uses: actions/deploy-pages@v5
 
