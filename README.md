@@ -1,4 +1,4 @@
-# PALP Network Explorer
+# PALP Similarity and Network Explorer
 
 Networks of depicted subjects across the spaces, properties, insulae and regions of
 Pompeii, built from [Pompeii Linked Open Data](https://p-lod.org) (P-LOD) and the
